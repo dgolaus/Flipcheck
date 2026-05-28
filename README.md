@@ -2,7 +2,7 @@
 
 > Flashcards interativos de fact-checking para treinar o pensamento crítico sobre desinformação e boatos da internet — projeto desenvolvido para o programa **Start by Alura**.
 
-[Acesse o projeto online](https://dgolaus.github.io/flipcheck/)
+[Acesse o projeto online](https://dgolaus.github.io/Flipcheck/)
 
 ---
 
