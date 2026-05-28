@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudo de Flashcards - Fato ou Fake?</title>
+    <style>
+        /* --- VARIÁVEIS DE CORES & CONFIGURAÇÕES GERAIS (Inspirado no Alura) --- */
+        :root {
+            --cor-background: #0f172a;
+            --cor-card-bg: #1e293b;
+            --cor-text-primary: #f8fafc;
+            --cor-text-secondary: #94a3b8;
+            --cor-accent: #6366f1;
+            --cor-accent-hover: #4f46e5;
+            --cor-verdadeiro: #10b981;
+            --cor-falso: #ef4444;
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--cor-background);
+            color: var(--cor-text-primary);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            line-height: 1.6;
+        }
+
+        /* --- CABEÇALHO (HTML Semântico) --- */
+        header {
+            background-color: #0f172a;
+            border-bottom: 2px solid #334155;
+            padding: 2rem 1rem;
+            text-align: center;
+        }
+
+        .header-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            color: var(--cor-accent);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            color: var(--cor-text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* --- CONTEÚDO PRINCIPAL (Flexbox Layout) --- */
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* Seção dos cards */
+        .flashcard-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2.5rem;
+            width: 100%;
+        }
+
+        /* --- O SEGREDO DO EFEITO 3D (Flipping Cards) --- */
+        .flashcard-container {
+            width: 320px;
+            height: 420px;
+            perspective: 1000px; /* Cria o efeito de profundidade 3D */
+            cursor: pointer;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d; /* Garante que os lados fiquem em 3D */
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Efeito ao passar o mouse (desktop) ou classe ativa (mobile/click) */
+        .flashcard-container:hover .flashcard,
+        .flashcard-container.flipped .flashcard {
+            transform: rotateY(180deg);
+        }
+
+        /* Lados do Card: Frente e Verso */
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; /* Esconde o lado oposto ao virar */
+            border-radius: 16px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid #334155;
+        }
+
+        /* --- ESTILIZAÇÃO DA FRENTE --- */
+        .card-front {
+            background-color: var(--cor-card-bg);
+            color: var(--cor-text-primary);
+        }
+
+        .card-front .tag {
+            align-self: flex-start;
+            background-color: rgba(99, 102, 241, 0.15);
+            color: var(--cor-accent);
+            padding: 0.4rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-front .manchete {
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.4;
+            margin: 2rem 0;
+            color: var(--cor-text-primary);
+        }
+
+        .card-front .hint-click {
+            font-size: 0.8rem;
+            color: var(--cor-text-secondary);
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .card-front .hint-click svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--cor-text-secondary);
+        }
+
+        /* --- ESTILIZAÇÃO DO VERSO --- */
+        .card-back {
+            background-color: #1e293b;
+            transform: rotateY(180deg); /* Começa invertido */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Cabeçalho do Verso (Fato ou Fake) */
+        .veredicto {
+            font-size: 1.8rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .veredicto.verdadeiro {
+            color: var(--cor-verdadeiro);
+        }
+
+        .veredicto.falso {
+            color: var(--cor-falso);
+        }
+
+        /* Explicação do Fact-checking */
+        .explicacao {
+            font-size: 0.95rem;
+            color: var(--cor-text-primary);
+            line-height: 1.5;
+            margin-top: 1rem;
+            margin-bottom: auto;
+            overflow-y: auto; /* Garante que textos longos não quebrem */
+            padding-right: 5px;
+        }
+
+        /* Custom scrollbar para a explicação se necessário */
+        .explicacao::-webkit-scrollbar {
+            width: 4px;
+        }
+        .explicacao::-webkit-scrollbar-thumb {
+            background-color: #475569;
+            border-radius: 4px;
+        }
+
+        /* Rodapé do Verso (Fonte/Link) */
+        .fonte-link {
+            border-top: 1px solid #334155;
+            padding-top: 1rem;
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            color: var(--cor-text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .fonte-link a {
+            color: var(--cor-accent);
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+
+        .fonte-link a:hover {
+            color: var(--cor-accent-hover);
+            text-decoration: underline;
+        }
+
+        /* --- RODAPÉ DA PÁGINA (HTML Semântico) --- */
+        footer {
+            background-color: #0b0f19;
+            border-top: 1px solid #334155;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            color: var(--cor-text-secondary);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--cor-accent);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* --- RESPONSIVIDADE --- */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            header p {
+                font-size: 0.95rem;
+            }
+            .flashcard-section {
+                gap: 1.5rem;
+            }
+            .flashcard-container {
+                width: 290px;
+                height: 390px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CABEÇALHO -->
+    <header>
+        <div class="header-container">
+            <h1>Fato ou Fake?</h1>
+            <p>Treine seu pensamento crítico com nossos flashcards de estudo sobre desinformação e boatos da internet.</p>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main>
+        <section class="flashcard-section">
+
+            <!-- CARD 1: Gripe H1N1 -->
+            <article class="flashcard-container" onclick="toggleFlip(this)">
+                <div class="flashcard">
+                    <!-- FRENTE -->
+                    <div class="card-front">
+                        <span class="tag">Saúde</span>
+                        <h2 class="manchete">"O chá de erva-doce cura a gripe Influenza A (H1N1) porque possui a mesma substância do remédio Tamiflu."</h2>
+                        <div class="hint-click">
+                            <svg viewBox="0 0 24 24"><path d="M19 8l-4 4h3c0 3.31-2.69 6-6 6-1.01 0-1.97-.25-2.8-.7l-1.46 1.46C8.97 19.54 10.43 20 12 20c4.42 0 8-3.58 8-8h3l-4-4zM6 12c0-3.31 2.69-6 6-6 1.01 0 1.97.25 2.8.7l1.46-1.46C15.03 4.46 13.57 4 12 4c-4.42 0-8 3.58-8 8H1l4 4 4-4H6z"/></svg>
+                            <span>Passe o mouse ou toque para virar</span>
+                        </div>
+                    </div>
+                    <!-- VERSO -->
+                    <div class="card-back">
+                        <div class="veredicto falso">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                            <span>FALSO</span>
+                        </div>
+                        <p class="explicacao">
+                            Apesar do ácido xiquímico (presente no anis-estrelado, e não na erva-doce comum) ser usado na fabricação do Tamiflu, o processo de produção é complexo e o simples consumo do chá não libera a dose terapêutica ativa necessária para combater o vírus da gripe.
+                        </p>
+                        <div class="fonte-link">
+                            <span>Checado por: <strong>E-Farsas</strong></span>
+                            <a href="https://www.e-farsas.com/" target="_blank" rel="noopener noreferrer">Acessar site →</a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- CARD 2: Floresta de Pedra -->
+            <article class="flashcard-container" onclick="toggleFlip(this)">
+                <div class="flashcard">
+                    <!-- FRENTE -->
+                    <div class="card-front">
+                        <span class="tag">Geografia</span>
+                        <h2 class="manchete">"Existe uma floresta gigante na China composta inteiramente por formações rochosas de calcário pontiagudas, conhecida como Shilin."</h2>
+                        <div class="hint-click">
+                            <svg viewBox="0 0 24 24"><path d="M19 8l-4 4h3c0 3.31-2.69 6-6 6-1.01 0-1.97-.25-2.8-.7l-1.46 1.46C8.97 19.54 10.43 20 12 20c4.42 0 8-3.58 8-8h3l-4-4zM6 12c0-3.31 2.69-6 6-6 1.01 0 1.97.25 2.8.7l1.46-1.46C15.03 4.46 13.57 4 12 4c-4.42 0-8 3.58-8 8H1l4 4 4-4H6z"/></svg>
+                            <span>Passe o mouse ou toque para virar</span>
+                        </div>
+                    </div>
+                    <!-- VERSO -->
+                    <div class="card-back">
+                        <div class="veredicto verdadeiro">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                            <span>VERDADEIRO</span>
+                        </div>
+                        <p class="explicacao">
+                            A Floresta de Pedra (Shilin) na China de fato existe e é Patrimônio Mundial da UNESCO. São impressionantes formações cársticas formadas há mais de 270 milhões de anos que se assemelham a árvores petrificadas.
+                        </p>
+                        <div class="fonte-link">
+                            <span>Checado por: <strong>Agência Lupa</strong></span>
+                            <a href="https://lupa.uol.com.br/" target="_blank" rel="noopener noreferrer">Acessar site →</a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- CARD 3: Doar Sangue -->
+            <article class="flashcard-container" onclick="toggleFlip(this)">
+                <div class="flashcard">
+                    <!-- FRENTE -->
+                    <div class="card-front">
+                        <span class="tag">Biologia / Saúde</span>
+                        <h2 class="manchete">"Doar sangue engorda a pessoa ou pode afinar o sangue de maneira permanente."</h2>
+                        <div class="hint-click">
+                            <svg viewBox="0 0 24 24"><path d="M19 8l-4 4h3c0 3.31-2.69 6-6 6-1.01 0-1.97-.25-2.8-.7l-1.46 1.46C8.97 19.54 10.43 20 12 20c4.42 0 8-3.58 8-8h3l-4-4zM6 12c0-3.31 2.69-6 6-6 1.01 0 1.97.25 2.8.7l1.46-1.46C15.03 4.46 13.57 4 12 4c-4.42 0-8 3.58-8 8H1l4 4 4-4H6z"/></svg>
+                            <span>Passe o mouse ou toque para virar</span>
+                        </div>
+                    </div>
+                    <!-- VERSO -->
+                    <div class="card-back">
+                        <div class="veredicto falso">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                            <span>FALSO</span>
+                        </div>
+                        <p class="explicacao">
+                            A doação de sangue não interfere no peso do doador, pois o volume retirado (cerca de 450ml) é rapidamente reposto pelo organismo nas primeiras 24 horas. Além disso, o sangue não "afina" ou "engrossa" permanentemente devido a isso.
+                        </p>
+                        <div class="fonte-link">
+                            <span>Checado por: <strong>Aos Fatos</strong></span>
+                            <a href="https://www.aosfatos.org/" target="_blank" rel="noopener noreferrer">Acessar site →</a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+        </section>
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer>
+        <p>Desenvolvido para fins de estudo no projeto Start by Alura | Fontes de consulta: <a href="https://www.e-farsas.com/" target="_blank">E-Farsas</a>, <a href="https://lupa.uol.com.br/" target="_blank">Agência Lupa</a>, e <a href="https://www.aosfatos.org/" target="_blank">Aos Fatos</a>.</p>
+    </footer>
+
+    <!-- SCRIPT AUXILIAR PARA SUPORTE TOUCH EM DISPOSITIVOS MÓVEIS -->
+    <script>
+        function toggleFlip(container) {
+            // Em dispositivos móveis, ativa a virada do card via classe CSS de forma suave
+            container.classList.toggle('flipped');
+        }
+    </script>
+</body>
+</html>
